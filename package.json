@@ -1,0 +1,94 @@
+{
+  "name": "prism",
+  "productName": "Prism",
+  "version": "1.0.0",
+  "description": "Prism: a free, open-source photo editor for Windows, macOS and Linux",
+  "main": "main.js",
+  "author": "Vakaris Jonas Jankauskas",
+  "license": "MIT",
+  "homepage": "https://github.com/SantaNarko/prism",
+  "scripts": {
+    "build": "node scripts/build.js --minify",
+    "start": "node scripts/build.js && electron .",
+    "dist": "node scripts/build.js && electron-builder"
+  },
+  "devDependencies": {
+    "ag-psd": "^24.0.0",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.24.0",
+    "lucide-static": "^0.460.0"
+  },
+  "build": {
+    "appId": "com.santanarko.prism",
+    "productName": "Prism",
+    "npmRebuild": false,
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "prism",
+        "name": "Prism Image",
+        "role": "Editor",
+        "icon": "assets/icon"
+      },
+      {
+        "ext": "psd",
+        "name": "Photoshop Document",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Prism-Setup-${version}-Windows.${ext}"
+    },
+    "portable": {
+      "artifactName": "Prism-${version}-Windows-portable.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "category": "public.app-category.graphics-design",
+      "identity": null,
+      "artifactName": "Prism-${version}-macOS.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "assets/icon.png",
+      "category": "Graphics",
+      "artifactName": "Prism-${version}-Linux-${arch}.${ext}"
+    }
+  }
+}

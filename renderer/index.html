@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:">
+<title>Prism</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="menubar">
+    <div class="logo"><img src="../assets/icon.png" alt=""></div>
+    <nav id="menus"></nav>
+    <div class="spacer"></div>
+    <div id="docTitle"></div>
+  </div>
+  <div id="optionsbar"></div>
+  <div id="workspace">
+    <div id="toolbar"></div>
+    <div id="center">
+      <div id="tabs"></div>
+      <div id="stage">
+        <canvas id="view"></canvas>
+        <div id="home"></div>
+      </div>
+    </div>
+    <div id="panels">
+      <section class="panel" id="colorPanel"></section>
+      <section class="panel grow" id="layersPanel"></section>
+      <section class="panel" id="historyPanel"></section>
+    </div>
+  </div>
+  <div id="statusbar">
+    <input id="zoomInput" title="Zoom">
+    <span id="docInfo"></span>
+    <span id="cursorInfo"></span>
+    <span id="statusMsg"></span>
+  </div>
+  <div id="menuLayer"></div>
+  <div id="modalLayer"></div>
+  <div id="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
