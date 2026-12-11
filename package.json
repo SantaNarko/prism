@@ -34,8 +34,7 @@
       {
         "ext": "prism",
         "name": "Prism Image",
-        "role": "Editor",
-        "icon": "assets/icon"
+        "role": "Editor"
       },
       {
         "ext": "psd",
