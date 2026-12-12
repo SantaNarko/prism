@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('host', {
   recent: () => ipcRenderer.invoke('recent:list'),
   addRecent: (p) => ipcRenderer.invoke('recent:add', p),
   getSettings: () => ipcRenderer.invoke('settings:get'),
+  checkUpdates: () => ipcRenderer.invoke('updater:check'),
   setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
   close: () => ipcRenderer.invoke('app:close'),
   setTitle: (t) => ipcRenderer.invoke('app:title', t),

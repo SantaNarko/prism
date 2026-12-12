@@ -17,7 +17,7 @@ export default {
   'All': 'Viskas', 'Deselect': 'Nuimti žymėjimą', 'Inverse': 'Apversti žymėjimą', 'Select Layer Pixels': 'Pažymėti sluoksnio taškus',
   'Feather…': 'Suminkštinti kraštus…', 'Expand…': 'Išplėsti…', 'Contract…': 'Sutraukti…', 'Last Filter': 'Paskutinis filtras',
   'Zoom In': 'Priartinti', 'Zoom Out': 'Nutolinti', 'Fit on Screen': 'Talpinti į ekraną', 'Actual Pixels': 'Tikras dydis',
-  'Keyboard Shortcuts': 'Klaviatūros trumpiniai', 'Prism on GitHub': 'Prism GitHub\'e', 'About Prism': 'Apie Prism',
+  'Check for Updates…': 'Ieškoti atnaujinimų…', 'Keyboard Shortcuts': 'Klaviatūros trumpiniai', 'Prism on GitHub': 'Prism GitHub\'e', 'About Prism': 'Apie Prism',
   // tools
   'Move': 'Perkėlimas', 'Rectangular Marquee': 'Stačiakampis žymėjimas', 'Elliptical Marquee': 'Elipsinis žymėjimas', 'Marquee': 'Žymėjimas',
   'Lasso': 'Lasas', 'Magic Wand': 'Stebuklinga lazdelė', 'Crop': 'Apkirpti', 'Eyedropper': 'Pipetė', 'Brush': 'Teptukas', 'Pencil': 'Pieštukas',

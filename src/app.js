@@ -1334,6 +1334,7 @@ const MENUS = () => [
   [t('Help'), [
     { label: t('Keyboard Shortcuts'), action: shortcutsDialog },
     { label: t('Prism on GitHub'), action: () => host.openExternal('https://github.com/SantaNarko/prism') },
+    { label: t('Check for Updates…'), action: () => host.checkUpdates() },
     { label: t('About Prism'), action: aboutDialog },
   ]],
 ];
