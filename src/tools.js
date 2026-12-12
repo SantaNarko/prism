@@ -2,6 +2,7 @@
 import { makeCanvas, cloneCanvas, opaqueBounds, renderText, textBounds, textFont, hexToRgb, rgbToHex } from './doc.js';
 import * as Sel from './selection.js';
 import { t } from './i18n.js';
+import { FILTERS, blurCanvas } from './filters.js';
 
 /* The app object passed in gives access to: S (state), doc(), refresh(), status(), view helpers */
 let A;
@@ -194,6 +195,31 @@ class CloneTool extends StrokeTool {
   }
   hover(p) { this.hoverP = p; }
 }
+
+
+// Retouch brushes: paint an effect (blur, sharpen, lighter, darker, less colour) where you brush.
+function canvasFilter(src, f) {
+  const c = makeCanvas(src.width, src.height), x = c.getContext('2d');
+  x.filter = f; x.drawImage(src, 0, 0);
+  return c;
+}
+class RetouchTool extends StrokeTool {
+  constructor(id, icon, key, name, effect) { super(id, icon, key, name); this.effect = effect; }
+  options() { return ['size', 'hardness', 'strength']; }
+  get opts() { return { ...A.S.brush, opacity: A.S.retouchStrength }; }
+  color() { return '#ffffff'; }
+  started() { this.srcCanvas = this.effect(this.layer.canvas); }
+  apply(target) {
+    const mask = this.strokeCanvas();
+    const piece = makeCanvas(mask.width, mask.height), pc = piece.getContext('2d');
+    pc.drawImage(this.srcCanvas, 0, 0);
+    pc.globalCompositeOperation = 'destination-in';
+    pc.drawImage(mask, 0, 0);
+    const ctx = target.getContext('2d');
+    ctx.save(); ctx.globalAlpha = this.opts.opacity; ctx.drawImage(piece, 0, 0); ctx.restore();
+  }
+}
+const sharpenFx = FILTERS.find((f) => f.id === 'sharpen');
 
 // ---------------------------------------------------------------- selection tools
 class MarqueeTool {
@@ -935,7 +961,13 @@ export class TransformMode {
 export function createTools() {
   return [
     new MoveTool(), new MarqueeTool('rect'), new MarqueeTool('ellipse'), new LassoTool(), new WandTool(), new CropTool(),
-    new EyedropperTool(), new BrushTool(), new PencilTool(), new EraserTool(), new CloneTool(), new BucketTool(), new GradientTool(),
+    new EyedropperTool(), new BrushTool(), new PencilTool(), new EraserTool(), new CloneTool(),
+    new RetouchTool('blurtool', 'droplet', 'r', 'Blur Tool', (c) => blurCanvas(c, 4)),
+    new RetouchTool('sharpentool', 'triangle', 'r', 'Sharpen Tool', (c) => sharpenFx.run(c, { amount: 120, radius: 1.2 })),
+    new RetouchTool('dodge', 'sun', 'o', 'Dodge Tool', (c) => canvasFilter(c, 'brightness(1.35)')),
+    new RetouchTool('burn', 'moon', 'o', 'Burn Tool', (c) => canvasFilter(c, 'brightness(0.7) saturate(1.1)')),
+    new RetouchTool('sponge', 'droplets', 'o', 'Sponge Tool', (c) => canvasFilter(c, 'saturate(0.25)')),
+    new BucketTool(), new GradientTool(),
     new TextTool(), new ShapeTool(), new HandTool(), new ZoomTool(),
   ];
 }

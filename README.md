@@ -35,6 +35,8 @@
 | Eyedropper | I | Alt picks the background color |
 | Brush / Pencil / Eraser | B / N / E | Size, hardness, opacity, Shift draws straight lines |
 | Clone Stamp | S | Alt-click a source, then paint |
+| Blur / Sharpen | R | Soften or sharpen just where you paint |
+| Dodge / Burn / Sponge | O | Lighten, darken or take colour away where you paint (with strength) |
 | Paint Bucket / Gradient | G | Linear and radial gradients |
 | Text | T | Any installed font, size, bold, italic, alignment |
 | Shapes | U | Rectangle, rounded rectangle, ellipse, triangle, star, line |
@@ -42,9 +44,13 @@
 
 **Free Transform** (Ctrl+T): scale, rotate and move a layer or a selection.
 
-**Adjustments**: Brightness/Contrast, Hue/Saturation, Levels, Exposure (with warmth and vibrance), Black & White, Sepia,
+**Adjustments**: Brightness/Contrast, Hue/Saturation, Levels, Exposure (with warmth and vibrance), **Auto Tone**, **Auto Contrast**, **Color Balance**, **Photo Filter**, Black & White, Sepia,
 Invert, Threshold, Posterize. **Filters**: Gaussian Blur, Motion Blur, Sharpen, Add Noise, Pixelate, Emboss, Find Edges,
 Vignette. All of them have a live preview and work inside the selection.
+
+**Layer styles**: Drop Shadow, Outer Glow and Stroke (in the foreground colour).
+
+**View**: grid over the picture (Ctrl+') in 10–200 px steps.
 
 **Image**: Image Size, Canvas Size (with anchor), rotate, flip, crop to selection, trim.
 
@@ -54,6 +60,7 @@ Vignette. All of them have a live preview and work inside the selection.
 - Exports PNG, JPEG and WebP
 - Copy and paste pictures between Prism and other apps, drag and drop files, several images in tabs
 - Full undo history (click any step to go back)
+- **Open Recent** in the File menu, for pictures and projects
 
 **English and Lithuanian** (Edit → Language).
 
@@ -84,6 +91,16 @@ at each step.
 Prism is an Electron app. Everything is drawn with the HTML canvas; each layer is its own canvas, and undo uses
 copy-on-write snapshots, so history is cheap. PSD files are read and written with [ag-psd](https://github.com/Agamnentzar/ag-psd).
 Icons are from [Lucide](https://lucide.dev).
+
+## Changes
+
+### 1.1.0
+- Retouch brushes: Blur, Sharpen, Dodge, Burn and Sponge (R / O) with a strength slider
+- New adjustments: Auto Tone, Auto Contrast, Color Balance, Photo Filter
+- Layer styles: Drop Shadow, Outer Glow, Stroke
+- File → Open Recent (pictures too)
+- View → Show Grid and Grid Size
+- The self-test now checks 41 things on every build
 
 ## License
 

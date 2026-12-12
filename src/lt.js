@@ -77,6 +77,15 @@ export default {
   'Amount (%)': 'Stiprumas (%)', 'Add Noise…': 'Pridėti triukšmo…', 'Add Noise': 'Pridėti triukšmo', 'Amount': 'Stiprumas', 'Monochrome (0/1)': 'Nespalvotas (0/1)',
   'Pixelate…': 'Pikseliuoti…', 'Pixelate': 'Pikseliuoti', 'Cell size (px)': 'Langelio dydis (px)', 'Emboss': 'Reljefas', 'Find Edges': 'Rasti kraštus',
   'Vignette…': 'Vinjetė…', 'Vignette': 'Vinjetė',
+  // 1.1
+  'Blur Tool': 'Suliejimo teptukas', 'Sharpen Tool': 'Ryškinimo teptukas', 'Dodge Tool': 'Šviesinimo teptukas', 'Burn Tool': 'Tamsinimo teptukas', 'Sponge Tool': 'Kempinė (mažiau spalvos)',
+  'Strength': 'Stiprumas', 'Auto Tone': 'Automatinis tonas', 'Auto Contrast': 'Automatinis kontrastas', 'Color Balance…': 'Spalvų balansas…', 'Color Balance': 'Spalvų balansas',
+  'Photo Filter…': 'Foto filtras…', 'Photo Filter': 'Foto filtras', 'Cyan – Red': 'Žydra – raudona', 'Magenta – Green': 'Purpurinė – žalia', 'Yellow – Blue': 'Geltona – mėlyna',
+  'Shadows · Midtones · Highlights (0 · 1 · 2)': 'Šešėliai · vidutiniai · šviesūs (0 · 1 · 2)', 'Colour (hue: 30 warm · 200 cool)': 'Spalva (atspalvis: 30 šilta · 200 šalta)',
+  'Density (%)': 'Tankis (%)', 'Keep brightness (0/1)': 'Išlaikyti šviesumą (0/1)',
+  'Layer Style': 'Sluoksnio stilius', 'Drop Shadow…': 'Šešėlis…', 'Drop Shadow': 'Šešėlis', 'Outer Glow…': 'Išorinis švytėjimas…', 'Outer Glow': 'Išorinis švytėjimas', 'Stroke…': 'Kontūras…',
+  'Angle (°)': 'Kampas (°)', 'Softness (px)': 'Minkštumas (px)', 'Opacity (%)': 'Nepermatomumas (%)', 'Size (px)': 'Dydis (px)', 'Spread (px)': 'Išplitimas (px)',
+  'Open Recent': 'Atidaryti neseniai naudotą', 'Clear Recent': 'Išvalyti sąrašą', 'No recent files': 'Nėra neseniai naudotų failų', 'Show Grid': 'Rodyti tinklelį', 'Grid Size': 'Tinklelio dydis',
   // blend modes
   'Normal': 'Įprastas', 'Multiply': 'Daugyba', 'Screen': 'Ekranas', 'Overlay': 'Perdanga', 'Darken': 'Patamsinti', 'Lighten': 'Pašviesinti',
   'Color Dodge': 'Spalvos šviesinimas', 'Color Burn': 'Spalvos degimas', 'Hard Light': 'Kieta šviesa', 'Soft Light': 'Minkšta šviesa',

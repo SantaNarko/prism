@@ -98,7 +98,7 @@ ipcMain.handle('file:write', (_e, { path: p, data }) => {
 });
 
 function addRecent(p) {
-  if (!/\.(prism|psd)$/i.test(p)) return;
+  if (!/\.(prism|psd|png|jpe?g|webp|gif|bmp)$/i.test(p)) return;
   const s = readSettings();
   s.recent = [p, ...(s.recent || []).filter((x) => x !== p)].slice(0, 10);
   writeSettings(s);
@@ -107,7 +107,7 @@ ipcMain.handle('recent:add', (_e, p) => addRecent(p));
 ipcMain.handle('recent:list', () => (readSettings().recent || []).filter((p) => fs.existsSync(p)));
 ipcMain.handle('settings:get', () => {
   const s = readSettings();
-  return { language: s.language || 'auto', locale: app.getLocale(), version: app.getVersion(), platform: process.platform, prefs: s.prefs || {} };
+  return { language: s.language || 'auto', locale: app.getLocale(), version: app.getVersion(), platform: process.platform, prefs: s.prefs || {}, grid: s.grid || null };
 });
 ipcMain.handle('settings:set', (_e, patch) => { const s = Object.assign(readSettings(), patch); writeSettings(s); return true; });
 ipcMain.handle('app:close', () => { forceClose = true; win.close(); });

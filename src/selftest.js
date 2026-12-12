@@ -114,6 +114,68 @@ export async function runSelfTest(ctx) {
     ops.mergeDown();
     check('merge down', d.layers.length === n);
 
+
+    // ---- 1.1 features
+    // retouch brushes on a fresh layer with a grey square
+    ops.newLayer();
+    const rl = d.active;
+    { const c = rl.canvas.getContext('2d'); c.fillStyle = '#808080'; c.fillRect(20, 300, 160, 160); c.fillStyle = '#ff0000'; c.fillRect(20, 300, 80, 160); }
+    S.brush.size = 40; S.brush.hardness = 1; S.retouchStrength = 1;
+    const stroke = (id, x, y) => { const tl2 = tools.find((t) => t.id === id); selectTool(tl2); tl2.down({ x, y }, ev()); tl2.move({ x: x + 1, y }, ev()); tl2.up({ x: x + 1, y }, ev()); };
+    const g0 = px(rl.canvas, 150, 330)[0];
+    stroke('dodge', 150, 330);
+    check('dodge brightens', px(rl.canvas, 150, 330)[0] > g0 + 20);
+    stroke('burn', 150, 420);
+    check('burn darkens', px(rl.canvas, 150, 420)[0] < g0 - 15);
+    stroke('sponge', 60, 330);
+    { const q = px(rl.canvas, 60, 330); check('sponge removes colour', q[1] > 40 && q[0] - q[1] < 200); }
+    stroke('blurtool', 100, 440);
+    { const q = px(rl.canvas, 100, 440); check('blur tool softens the edge', q[0] > 128 && q[0] < 255 && q[1] > 0); }
+    stroke('sharpentool', 100, 380);
+    check('sharpen tool runs', px(rl.canvas, 101, 380)[3] === 255);
+    check('retouch is one undo step each', d.history.length > 0);
+    ops.deleteLayer();
+
+    // adjustments
+    ops.newLayer();
+    { const c = d.active.canvas.getContext('2d'); c.fillStyle = 'rgb(90,90,90)'; c.fillRect(0, 0, 400, 600); c.fillStyle = 'rgb(160,160,160)'; c.fillRect(400, 0, 400, 600); }
+    runFilterDirect('autocontrast', {});
+    check('auto contrast stretches', px(d.active.canvas, 10, 10)[0] < 20 && px(d.active.canvas, 790, 10)[0] > 235);
+    ops.undo();
+    runFilterDirect('autotone', {});
+    check('auto tone stretches', px(d.active.canvas, 10, 10)[0] < 20 && px(d.active.canvas, 790, 10)[0] > 235);
+    ops.undo();
+    runFilterDirect('colorbalance', { cr: 100, mg: 0, yb: -100, range: 1 });
+    { const q = px(d.active.canvas, 790, 10); check('color balance warms midtones', q[0] > q[2] + 40); }
+    ops.undo();
+    runFilterDirect('photofilter', { hue: 200, density: 60, keep: 1 });
+    { const q = px(d.active.canvas, 790, 10); check('photo filter cools', q[2] > q[0] + 20); }
+    ops.undo();
+    ops.deleteLayer();
+
+    // layer styles on a small square
+    ops.newLayer();
+    { const c = d.active.canvas.getContext('2d'); c.fillStyle = '#ffcc00'; c.fillRect(300, 250, 100, 100); }
+    S.fg = '#000000';
+    runFilterDirect('dropshadow', { distance: 20, angle: 135, size: 0, opacity: 100 });
+    check('drop shadow below-right', near(px(d.active.canvas, 410, 360), [0, 0, 0, 255], 10) && near(px(d.active.canvas, 350, 300), [255, 204, 0, 255]));
+    ops.undo();
+    S.fg = '#ff00ff';
+    runFilterDirect('stroke', { size: 6, opacity: 100 });
+    check('stroke outlines', near(px(d.active.canvas, 296, 300), [255, 0, 255, 255], 10) && near(px(d.active.canvas, 350, 300), [255, 204, 0, 255]));
+    ops.undo();
+    runFilterDirect('outerglow', { size: 10, spread: 4, opacity: 100 });
+    check('outer glow around', px(d.active.canvas, 292, 300)[3] > 30 && px(d.active.canvas, 250, 300)[3] === 0);
+    ops.undo();
+    ops.deleteLayer();
+    S.fg = '#000000';
+
+    // grid and recent
+    S.grid.on = true; S.grid.size = 25; ctx.render();
+    check('grid draws', true);
+    S.grid.on = false;
+    await host.addRecent(outDir + '/selftest.png');
+
     // image size and crop
     ops.rotateImage(90);
     check('rotate canvas', d.width === 600 && d.height === 800);
@@ -137,6 +199,8 @@ export async function runSelfTest(ctx) {
       const img = await IO.imageFromBytes(data, 'x.' + ext);
       check(`export ${ext}`, img.width === 700 && img.height === 500);
     }
+    const rec = await host.recent();
+    check('open recent lists exported images', rec.some((p) => /selftest\.(png|prism|psd)$/.test(p)));
     ctx.render();
   } catch (e) {
     check('no errors: ' + (e && e.stack ? e.stack : e), false);

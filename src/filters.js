@@ -107,6 +107,75 @@ export const ADJUSTMENTS = [
       }
     }),
   },
+
+  {
+    id: 'autotone', name: 'Auto Tone', key: 'ctrl+shift+l', params: [],
+    run: (s) => {
+      // stretch each colour channel so the darkest 0.5% becomes black and the brightest white
+      const d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data;
+      const hist = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)];
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 8) { hist[0][d[i]]++; hist[1][d[i + 1]]++; hist[2][d[i + 2]]++; n++; }
+      const clip = n * 0.005;
+      const luts = hist.map((h) => {
+        let lo = 0, hi = 255, acc = 0;
+        while (lo < 255 && (acc += h[lo]) <= clip) lo++;
+        acc = 0; while (hi > 0 && (acc += h[hi]) <= clip) hi--;
+        if (hi <= lo) { lo = 0; hi = 255; }
+        const lut = new Uint8ClampedArray(256);
+        for (let i = 0; i < 256; i++) lut[i] = ((i - lo) * 255) / (hi - lo);
+        return lut;
+      });
+      return pixels(s, (p) => { for (let i = 0; i < p.length; i += 4) { p[i] = luts[0][p[i]]; p[i + 1] = luts[1][p[i + 1]]; p[i + 2] = luts[2][p[i + 2]]; } });
+    },
+  },
+  {
+    id: 'autocontrast', name: 'Auto Contrast', key: 'ctrl+alt+shift+l', params: [],
+    run: (s) => {
+      // same stretch for all channels together, so the colours do not change
+      const d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data;
+      const h = new Uint32Array(256); let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 8) { h[Math.round(d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114)]++; n++; }
+      let lo = 0, hi = 255, acc = 0; const clip = n * 0.005;
+      while (lo < 255 && (acc += h[lo]) <= clip) lo++;
+      acc = 0; while (hi > 0 && (acc += h[hi]) <= clip) hi--;
+      if (hi <= lo) return cloneCanvas(s);
+      const lut = new Uint8ClampedArray(256);
+      for (let i = 0; i < 256; i++) lut[i] = ((i - lo) * 255) / (hi - lo);
+      return pixels(s, (p) => { for (let i = 0; i < p.length; i += 4) { p[i] = lut[p[i]]; p[i + 1] = lut[p[i + 1]]; p[i + 2] = lut[p[i + 2]]; } });
+    },
+  },
+  {
+    id: 'colorbalance', name: 'Color Balance…', key: 'ctrl+b',
+    params: [{ key: 'cr', label: 'Cyan – Red', min: -100, max: 100, def: 0 }, { key: 'mg', label: 'Magenta – Green', min: -100, max: 100, def: 0 }, { key: 'yb', label: 'Yellow – Blue', min: -100, max: 100, def: 0 },
+      { key: 'range', label: 'Shadows · Midtones · Highlights (0 · 1 · 2)', min: 0, max: 2, def: 1 }],
+    run: (s, p) => pixels(s, (d) => {
+      const k = 0.6;
+      for (let i = 0; i < d.length; i += 4) {
+        const l = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) / 255;
+        // how much this pixel belongs to the chosen tonal range
+        const w = p.range === 0 ? Math.max(0, 1 - l * 2.2) : p.range === 2 ? Math.max(0, l * 2.2 - 1.2) : Math.max(0, 1 - Math.abs(l - 0.5) * 2.4);
+        d[i] += p.cr * k * w; d[i + 1] += p.mg * k * w; d[i + 2] += p.yb * k * w;
+      }
+    }),
+  },
+  {
+    id: 'photofilter', name: 'Photo Filter…',
+    params: [{ key: 'hue', label: 'Colour (hue: 30 warm · 200 cool)', min: 0, max: 360, def: 30 }, { key: 'density', label: 'Density (%)', min: 0, max: 100, def: 25 }, { key: 'keep', label: 'Keep brightness (0/1)', min: 0, max: 1, def: 1 }],
+    run: (s, p) => {
+      const h = p.hue / 60, x = 1 - Math.abs((h % 2) - 1);
+      const [r, g, b] = h < 1 ? [1, x, 0] : h < 2 ? [x, 1, 0] : h < 3 ? [0, 1, x] : h < 4 ? [0, x, 1] : h < 5 ? [x, 0, 1] : [1, 0, x];
+      const k = p.density / 100;
+      return pixels(s, (d) => {
+        for (let i = 0; i < d.length; i += 4) {
+          const l0 = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+          let R = d[i] * (1 - k + k * r), G = d[i + 1] * (1 - k + k * g), B = d[i + 2] * (1 - k + k * b);
+          if (p.keep) { const l1 = R * 0.299 + G * 0.587 + B * 0.114 || 1; const m = l0 / l1; R *= m; G *= m; B *= m; }
+          d[i] = R; d[i + 1] = G; d[i + 2] = B;
+        }
+      });
+    },
+  },
   { id: 'bw', name: 'Black & White', params: [], run: (s) => withFilter(s, 'grayscale(1)') },
   { id: 'sepia', name: 'Sepia', params: [], run: (s) => withFilter(s, 'sepia(1)') },
   { id: 'invert', name: 'Invert', key: 'ctrl+i', params: [], run: (s) => withFilter(s, 'invert(1)') },
@@ -186,6 +255,58 @@ export const FILTERS = [
       ctx.globalCompositeOperation = 'source-atop';
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, s.width, s.height);
+      return c;
+    },
+  },
+];
+
+// Layer styles: the effect is drawn behind (shadow, glow) or around (stroke) the layer's own pixels.
+export const STYLE_CTX = { color: '#000000' };
+function silhouette(src, color, blur = 0, spread = 0) {
+  const c = makeCanvas(src.width, src.height), x = c.getContext('2d');
+  if (spread > 0) {
+    // grow the shape by drawing it shifted around a circle
+    const steps = Math.max(8, Math.ceil(spread * 2));
+    for (let i = 0; i < steps; i++) { const a = (i / steps) * Math.PI * 2; x.drawImage(src, Math.cos(a) * spread, Math.sin(a) * spread); }
+    x.drawImage(src, 0, 0);
+  } else x.drawImage(src, 0, 0);
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+  if (!blur) return c;
+  return blurCanvas(c, blur);
+}
+export const LAYER_STYLES = [
+  {
+    id: 'dropshadow', name: 'Drop Shadow…',
+    params: [{ key: 'distance', label: 'Distance (px)', min: 0, max: 200, def: 14 }, { key: 'angle', label: 'Angle (°)', min: 0, max: 360, def: 135 }, { key: 'size', label: 'Softness (px)', min: 0, max: 100, def: 12 }, { key: 'opacity', label: 'Opacity (%)', min: 0, max: 100, def: 55 }],
+    run: (s, p) => {
+      const c = makeCanvas(s.width, s.height), x = c.getContext('2d');
+      const a = (p.angle * Math.PI) / 180;
+      x.globalAlpha = p.opacity / 100;
+      x.drawImage(silhouette(s, STYLE_CTX.color, p.size), -Math.cos(a) * p.distance, Math.sin(a) * p.distance);
+      x.globalAlpha = 1; x.drawImage(s, 0, 0);
+      return c;
+    },
+  },
+  {
+    id: 'outerglow', name: 'Outer Glow…',
+    params: [{ key: 'size', label: 'Size (px)', min: 1, max: 150, def: 24 }, { key: 'spread', label: 'Spread (px)', min: 0, max: 40, def: 4 }, { key: 'opacity', label: 'Opacity (%)', min: 0, max: 100, def: 80 }],
+    run: (s, p) => {
+      const c = makeCanvas(s.width, s.height), x = c.getContext('2d');
+      x.globalAlpha = p.opacity / 100;
+      x.drawImage(silhouette(s, STYLE_CTX.color, p.size, p.spread), 0, 0);
+      x.globalAlpha = 1; x.drawImage(s, 0, 0);
+      return c;
+    },
+  },
+  {
+    id: 'stroke', name: 'Stroke…',
+    params: [{ key: 'size', label: 'Size (px)', min: 1, max: 60, def: 6 }, { key: 'opacity', label: 'Opacity (%)', min: 0, max: 100, def: 100 }],
+    run: (s, p) => {
+      const c = makeCanvas(s.width, s.height), x = c.getContext('2d');
+      x.globalAlpha = p.opacity / 100;
+      x.drawImage(silhouette(s, STYLE_CTX.color, 0, p.size), 0, 0);
+      x.globalAlpha = 1; x.drawImage(s, 0, 0);
       return c;
     },
   },

@@ -10,7 +10,7 @@ const ICONS = [
   'flip-horizontal-2', 'flip-vertical-2', 'undo-2', 'redo-2', 'square', 'circle', 'triangle', 'star', 'minus', 'align-left',
   'align-center', 'align-right', 'bold', 'italic', 'layers', 'history', 'palette', 'maximize', 'arrow-left-right',
   'rectangle-horizontal', 'square-plus', 'square-minus', 'square-split-horizontal', 'save', 'download',
-  'circle-help', 'sliders-horizontal', 'sparkles', 'scan',
+  'circle-help', 'sliders-horizontal', 'sparkles', 'scan', 'droplet', 'droplets', 'sun', 'moon', 'grid-3x3', 'clock',
 ];
 
 const dir = path.join(__dirname, '..', 'node_modules', 'lucide-static', 'icons');

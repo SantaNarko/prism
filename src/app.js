@@ -3,7 +3,7 @@ import ICONS from './icons.js';
 import { Doc, Layer, BLEND_MODES, makeCanvas, cloneCanvas, renderText, opaqueBounds, hexToRgb } from './doc.js';
 import * as Sel from './selection.js';
 import { initTools, createTools, TransformMode, FONTS } from './tools.js';
-import { ADJUSTMENTS, FILTERS, blurCanvas } from './filters.js';
+import { ADJUSTMENTS, FILTERS, LAYER_STYLES, STYLE_CTX, blurCanvas } from './filters.js';
 import * as IO from './io.js';
 import { t, setLang, getLang } from './i18n.js';
 import { runSelfTest } from './selftest.js';
@@ -35,7 +35,10 @@ const S = {
   shapeType: 'rect', shapeFill: 'fill', strokeWidth: 6,
   font: 'Arial', fontSize: 72, bold: false, italic: false, align: 'left',
   recentColors: [],
+  retouchStrength: 0.5,
+  grid: { on: false, size: 50 },
 };
+let recentList = [];
 const docs = [];
 let cur = -1;
 let tools = [];
@@ -150,12 +153,31 @@ function render() {
   vctx.drawImage(img, x0, y0, w, hh);
   vctx.restore();
   if (z >= 8) drawPixelGrid(d);
+  if (S.grid.on) drawGrid(d);
   // selection
   if (d.selection && !(at && at.hidesSelection && at.hidesSelection())) drawAnts(vctx, d.selection);
   // tool overlay
   if (at && at.overlay) { vctx.save(); at.overlay(vctx, view); vctx.restore(); }
   drawBrushCursor();
 }
+
+function drawGrid(d) {
+  const z = d.zoom, step = S.grid.size * z;
+  if (step < 4) return;
+  const W = viewEl.width / dpr, H = viewEl.height / dpr;
+  const x0 = Math.max(0, d.panX), y0 = Math.max(0, d.panY), x1 = Math.min(W, d.panX + d.width * z), y1 = Math.min(H, d.panY + d.height * z);
+  vctx.save();
+  vctx.lineWidth = 1;
+  for (let pass = 0; pass < 2; pass++) {
+    vctx.strokeStyle = pass ? 'rgba(80,170,255,.55)' : 'rgba(0,0,0,.25)';
+    vctx.beginPath();
+    for (let gx = 0; gx <= d.width; gx += S.grid.size) { const sx = Math.round(gx * z + d.panX) + 0.5 + (pass ? 0 : 1); if (sx >= x0 - 1 && sx <= x1 + 1) { vctx.moveTo(sx, y0); vctx.lineTo(sx, y1); } }
+    for (let gy = 0; gy <= d.height; gy += S.grid.size) { const sy = Math.round(gy * z + d.panY) + 0.5 + (pass ? 0 : 1); if (sy >= y0 - 1 && sy <= y1 + 1) { vctx.moveTo(x0, sy); vctx.lineTo(x1, sy); } }
+    vctx.stroke();
+  }
+  vctx.restore();
+}
+function setGrid(patch) { Object.assign(S.grid, patch); host.setSettings({ grid: { ...S.grid } }); requestRender(); }
 
 function drawPixelGrid(d) {
   const z = d.zoom;
@@ -362,7 +384,8 @@ async function openPath(p) {
 async function openFileData(f) {
   try {
     const d = await IO.openBytes(f.data, f.name);
-    if (/\.(prism|psd)$/i.test(f.name)) { d.path = f.path; host.addRecent(f.path); }
+    if (/\.(prism|psd)$/i.test(f.name)) d.path = f.path;
+    if (f.path) { host.addRecent(f.path); refreshRecent(); }
     addDoc(d);
   } catch (e) {
     console.error(e);
@@ -934,7 +957,7 @@ function renderColor() {
 function swapColors() { const f = S.fg; S.fg = S.bg; S.bg = f; renderColor(); }
 
 // ------------------------------------------------------------------ toolbar
-const TOOL_GROUPS = [['move'], ['marquee', 'ellipse', 'lasso', 'wand'], ['crop', 'eyedropper'], ['brush', 'pencil', 'eraser', 'clone', 'bucket', 'gradient'], ['text', 'shape'], ['hand', 'zoom']];
+const TOOL_GROUPS = [['move'], ['marquee', 'ellipse', 'lasso', 'wand'], ['crop', 'eyedropper'], ['brush', 'pencil', 'eraser', 'clone', 'bucket', 'gradient'], ['blurtool', 'sharpentool', 'dodge', 'burn', 'sponge'], ['text', 'shape'], ['hand', 'zoom']];
 
 function renderToolbar() {
   const tb = $('#toolbar');
@@ -989,6 +1012,7 @@ function renderOptions() {
       case 'size': bar.append(optSlider(t('Size'), () => S.brush.size, (v) => (S.brush.size = v), 1, 500, 1, (v) => v + ' px')); break;
       case 'hardness': bar.append(optSlider(t('Hardness'), () => Math.round(S.brush.hardness * 100), (v) => (S.brush.hardness = v / 100), 0, 100, 1, (v) => v + '%')); break;
       case 'opacity': bar.append(optSlider(t('Opacity'), () => Math.round(S.brush.opacity * 100), (v) => (S.brush.opacity = v / 100), 1, 100, 1, (v) => v + '%')); break;
+      case 'strength': bar.append(optSlider(t('Strength'), () => Math.round(S.retouchStrength * 100), (v) => (S.retouchStrength = v / 100), 1, 100, 1, (v) => v + '%')); break;
       case 'cloneHint': bar.append(h('span', { class: 'opt' }, t('Alt-click to choose the source'))); break;
       case 'selMode': bar.append(seg([['replace', 'square', t('New selection')], ['add', 'square-plus', t('Add (Shift)')], ['subtract', 'square-minus', t('Subtract (Alt)')], ['intersect', 'blend', t('Intersect')]], 'selMode')); break;
       case 'feather': bar.append(optSlider(t('Feather'), () => S.feather, (v) => (S.feather = v), 0, 100, 1, (v) => v + ' px')); break;
@@ -1175,6 +1199,8 @@ function updateStatus() {
 $('#zoomInput').addEventListener('change', (e) => { const v = parseFloat(e.target.value); if (v > 0) view.setZoom(v / 100); e.target.blur(); });
 $('#zoomInput').addEventListener('keydown', (e) => e.stopPropagation());
 
+async function refreshRecent() { try { recentList = await host.recent(); } catch { recentList = []; } }
+
 async function renderHome() {
   const home = $('#home');
   home.hidden = docs.length > 0;
@@ -1215,6 +1241,7 @@ const MENUS = () => [
   [t('File'), [
     { label: t('New…'), key: 'ctrl+n', action: newDocDialog },
     { label: t('Open…'), key: 'ctrl+o', action: openFiles },
+    { label: t('Open Recent'), sub: recentList.length ? [...recentList.slice(0, 12).map((p) => ({ label: p.split(/[\\/]/).pop(), action: () => openPath(p) })), '-', { label: t('Clear Recent'), action: async () => { await host.setSettings({ recent: [] }); refreshRecent(); } }] : [{ label: t('No recent files'), enabled: () => false }] },
     { label: t('Place Image as Layer…'), action: placeImage, enabled: () => !!doc() },
     '-',
     { label: t('Save'), key: 'ctrl+s', action: () => saveDoc(), enabled: () => !!doc() },
@@ -1273,6 +1300,8 @@ const MENUS = () => [
     { label: t('Send Backward'), key: 'ctrl+[', action: () => ops.arrange('down'), enabled: () => !!doc() },
     { label: t('Send to Back'), key: 'ctrl+shift+[', action: () => ops.arrange('bottom'), enabled: () => !!doc() },
     '-',
+    { label: t('Layer Style'), sub: LAYER_STYLES.map((f) => ({ label: t(f.name), action: () => { STYLE_CTX.color = S.fg; runFilter(f); }, enabled: () => !!doc() })) },
+    '-',
     { label: t('Merge Down'), key: 'ctrl+e', action: ops.mergeDown, enabled: () => !!doc() },
     { label: t('Merge Visible'), key: 'ctrl+shift+e', action: ops.mergeVisible, enabled: () => !!doc() },
     { label: t('Flatten Image'), action: ops.flatten, enabled: () => !!doc() },
@@ -1298,6 +1327,9 @@ const MENUS = () => [
     { label: t('Zoom Out'), key: 'ctrl+-', action: () => view.zoomAt(0.8), enabled: () => !!doc() },
     { label: t('Fit on Screen'), key: 'ctrl+0', action: () => view.fit(), enabled: () => !!doc() },
     { label: t('Actual Pixels'), key: 'ctrl+1', action: () => view.actual(), enabled: () => !!doc() },
+    '-',
+    { label: t('Show Grid'), key: "ctrl+'", check: () => S.grid.on, action: () => setGrid({ on: !S.grid.on }) },
+    { label: t('Grid Size'), sub: [10, 25, 50, 100, 200].map((n) => ({ label: n + ' px', check: () => S.grid.size === n, action: () => setGrid({ size: n, on: true }) })) },
   ]],
   [t('Help'), [
     { label: t('Keyboard Shortcuts'), action: shortcutsDialog },
@@ -1525,6 +1557,8 @@ host.onCloseRequest(async () => {
   langPref = s.language || 'auto';
   setLang(langPref === 'auto' ? (s.locale.toLowerCase().startsWith('lt') ? 'lt' : 'en') : langPref);
   document.documentElement.lang = getLang();
+  if (s.grid) Object.assign(S.grid, s.grid);
+  refreshRecent();
   tools = createTools();
   tool = tools.find((x) => x.id === 'brush');
   renderAllChrome();
@@ -1535,7 +1569,8 @@ host.onCloseRequest(async () => {
 })();
 
 function runFilterDirect(id, params) {
-  const f = [...ADJUSTMENTS, ...FILTERS].find((x) => x.id === id);
+  const f = [...ADJUSTMENTS, ...FILTERS, ...LAYER_STYLES].find((x) => x.id === id);
+  if (LAYER_STYLES.includes(f)) STYLE_CTX.color = S.fg;
   const d = doc();
   const l = d.active;
   d.push(f.name);
