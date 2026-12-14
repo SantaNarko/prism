@@ -102,6 +102,11 @@ Icons are from [Lucide](https://lucide.dev).
 - View → Show Grid and Grid Size
 - The self-test now checks 41 things on every build
 
+
+## Windows installer
+
+The Windows installer is made with [Nova Setup](https://github.com/SantaNarko/nova-setup). It needs no administrator rights, replaces an older Prism installation, and adds Prism to **Settings → Apps** with an uninstaller. If Windows SmartScreen warns you, choose **More info → Run anyway**. See the [code signing policy](CODE_SIGNING.md).
+
 ## License
 
 [MIT](LICENSE) © 2026 Vakaris Jonas Jankauskas
