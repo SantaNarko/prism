@@ -49,10 +49,10 @@ jobs:
         uses: Vakajank-cy/nova-setup@main
         with:
           name: Prism
-          version: "1.1.4"
+          version: "1.1.5"
           dir: dist/win-unpacked
           exe: Prism.exe
-          out: dist/Prism-Setup-1.1.4-Windows.exe
+          out: dist/Prism-Setup-1.1.5-Windows.exe
           icon: assets/icon.png
           id: com.vakajank.prism
           accent: "#4d9fff"
@@ -75,9 +75,22 @@ jobs:
           name: ${{ runner.os }}
           path: ${{ matrix.files }}
 
+  web:
+    # The browser version (one .html file); the phone apps are made from it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run build
+      - run: python3 scripts/web_page.py "${{ github.event.inputs.release || 'dev' }}" _web/Prism.html
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: _web }
+
   release:
     if: always() && github.event_name == 'workflow_dispatch' && github.event.inputs.release != ''
-    needs: build
+    needs: [build, web]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -89,3 +102,20 @@ jobs:
           name: Prism ${{ github.event.inputs.release }}
           files: out/*
           make_latest: true
+
+  phones:
+    # Android and iPhone apps, made from the browser version
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.release != ''
+    needs: release
+    uses: Vakajank-cy/nova-setup/.github/workflows/web-app.yml@main
+    permissions:
+      contents: write
+    with:
+      tag: ${{ github.event.inputs.release }}
+      name: Prism
+      id: com.vakajank.prism
+      file: Prism
+      icon: assets/icon.png
+      background: "#16171c"
+      accent: "#4d9fff"
+      desktop: false

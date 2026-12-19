@@ -71,6 +71,9 @@ Vignette. All of them have a live preview and work inside the selection.
 | Windows 10/11 | `Prism-Setup-x.y.z-Windows.exe` or `Prism-x.y.z-Windows-portable.exe` |
 | macOS 12 or newer (Apple Silicon and Intel) | `Prism-x.y.z-macOS.dmg` |
 | Linux (x86_64) | `Prism-x.y.z-Linux-x86_64.AppImage` |
+| Android | `Prism.apk` (allow "Install unknown apps") |
+| iPhone / iPad | `Prism.ipa` (install with AltStore or Sideloadly) |
+| Any browser (no install) | `Prism.html`: open it in Chrome, Edge, Safari or Firefox |
 
 Prism is not code-signed yet. On Windows click **More info → Run anyway**; on macOS right-click the app and choose **Open**.
 
