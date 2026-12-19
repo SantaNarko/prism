@@ -46,7 +46,7 @@ jobs:
         run: npx electron-builder ${{ matrix.args }} --publish never
       - name: Make the installer (Nova Setup)
         if: runner.os == 'Windows'
-        uses: SantaNarko/nova-setup@main
+        uses: Vakajank-cy/nova-setup@main
         with:
           name: Prism
           version: "1.1.2"
@@ -54,7 +54,7 @@ jobs:
           exe: Prism.exe
           out: dist/Prism-Setup-1.1.2-Windows.exe
           icon: assets/icon.png
-          id: com.santanarko.prism
+          id: com.vakajank.prism
           accent: "#4d9fff"
           accent2: "#7b61ff"
           description: "Image editor with layers, brushes, selections, filters and text."
@@ -63,7 +63,7 @@ jobs:
           data: "%APPDATA%\\Prism"
       - name: Sign the Windows files (when SignPath is set up)
         if: runner.os == 'Windows' && vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: SantaNarko/nova-setup/sign@main
+        uses: Vakajank-cy/nova-setup/sign@main
         with:
           files: dist/*.exe
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}

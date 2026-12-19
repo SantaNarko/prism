@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/SantaNarko/prism/releases/latest"><b>Download the latest version</b></a>
+  <a href="https://github.com/Vakajank-cy/prism/releases/latest"><b>Download the latest version</b></a>
 </p>
 
 <p align="center"><img src="docs/screenshot.png" alt="Prism screenshot" width="900"></p>
@@ -105,7 +105,7 @@ Icons are from [Lucide](https://lucide.dev).
 
 ## Windows installer
 
-The Windows installer is made with [Nova Setup](https://github.com/SantaNarko/nova-setup). It needs no administrator rights, replaces an older Prism installation, and adds Prism to **Settings → Apps** with an uninstaller. If Windows SmartScreen warns you, choose **More info → Run anyway**. See the [code signing policy](CODE_SIGNING.md).
+The Windows installer is made with [Nova Setup](https://github.com/Vakajank-cy/nova-setup). It needs no administrator rights, replaces an older Prism installation, and adds Prism to **Settings → Apps** with an uninstaller. If Windows SmartScreen warns you, choose **More info → Run anyway**. See the [code signing policy](CODE_SIGNING.md).
 
 ## License
 

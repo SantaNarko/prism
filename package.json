@@ -6,7 +6,7 @@
   "main": "main.js",
   "author": "Vakaris Jonas Jankauskas",
   "license": "MIT",
-  "homepage": "https://github.com/SantaNarko/prism",
+  "homepage": "https://github.com/Vakajank-cy/prism",
   "scripts": {
     "build": "node scripts/build.js --minify",
     "start": "node scripts/build.js && electron .",
@@ -20,7 +20,7 @@
     "lucide-static": "^0.460.0"
   },
   "build": {
-    "appId": "com.santanarko.prism",
+    "appId": "com.vakajank.prism",
     "productName": "Prism",
     "npmRebuild": false,
     "files": [
